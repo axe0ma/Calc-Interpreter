@@ -11,7 +11,7 @@ auto printLex (Lexer lexer) {
                 std::cout << "'" << std::get<i64>(token.variant) << "' "; 
                 continue;
             case 1:
-                std::cout << "'" << std::get<Token::Operator>(token.variant) << "' ";
+                std::cout << "'" << std::get<Lexer::Token::Operator>(token.variant) << "' ";
                 continue;
             
             case 2:
