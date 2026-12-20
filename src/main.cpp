@@ -5,7 +5,6 @@
 
 auto printLex (Lexer lexer) {
     
-    
     for ( auto token { lexer.next() }; token.variant.index() != 2; token = lexer.next() ) {
         switch ( token.variant.index() ) {
             case 0:
