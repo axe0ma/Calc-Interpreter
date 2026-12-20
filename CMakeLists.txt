@@ -15,4 +15,6 @@ add_executable( ${PROJECT_NAME}
     src/parser.cpp
 )
 
+
+#for g++ from MinGW
 target_link_libraries( ${PROJECT_NAME} PRIVATE "-lstdc++exp" )
