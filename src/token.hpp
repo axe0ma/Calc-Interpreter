@@ -34,7 +34,7 @@ struct Token {
         }
     };
 
-    struct getNumVisitor {
+    struct expectNumVisitor {
         auto operator()( Num n ) -> std::expected<Num, Str> {
             return std::expected<Num, Str>(n);
         }
@@ -43,7 +43,7 @@ struct Token {
         }
     };
 
-    struct getOperatorVisitor {
+    struct expectOperatorVisitor {
         auto operator()( Operator op ) -> std::expected<Operator, Str> {
             return std::expected<Operator, Str>(op);
         }

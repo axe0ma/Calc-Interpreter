@@ -50,7 +50,7 @@ struct Expression {
     //im curious how to reason when to use which
 
     //also not sure whether these handlers are even needed or ever used...
-    struct getNumVisitor {
+    struct expectNumVisitor {
         auto operator()( Num n ) -> std::expected<Num, Str> {
             return std::expected<Num, Str>(n); //explicitly returning as std::expected to get RVO
         }
