@@ -17,6 +17,7 @@ using Operator = char;
 using Num = i64;
 struct Eof {};
 
+//maybe should've provided an interface for Expression and Token at this point???
 struct Token {
     Token() = delete;
     Token( i32 n ) noexcept : variant(n) {} //had to specify it cus of int ambiguity with char
