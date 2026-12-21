@@ -1,5 +1,10 @@
+#pragma once
+
 #include "typedefs.hpp"
+
 #include "lexer.hpp"
+#include "expression.hpp"
+
 
 #include <variant>
 
