@@ -1,10 +1,12 @@
 #include "parser.hpp"
 #include "typedefs.hpp"
 
+#include "token.hpp"
+#include "expression.hpp"
+
 #include <stdexcept>
 
-
-auto Parser::getBindingPower(const Lexer::Token::Operator op ) -> Parser::BindingPwr {
+auto Parser::getBindingPower(const Operator op ) -> BindingPwr {
     switch ( op ) {
         case '+':
         return { 1.1, 1.0 };
@@ -30,47 +32,16 @@ auto Parser::getBindingPower(const Lexer::Token::Operator op ) -> Parser::Bindin
     }
 }
 
-
+//the exception must be handled in main loop cus we cant construct an ill formed tree
 auto Parser::parseExpression(Lexer& lexer, float min_binding_pwr ) -> Expression {
-    
-    Expression lhs_expr {};
-    try {
-        lhs_expr.variant = std::get<i64>(lexer.next().variant);
-    }
-    catch (...) {
-        throw std::logic_error(" parseExpression: bad token! expected i64 ");
+    auto lhs { std::visit( Token::expectNumVisitor(), lexer.next() ) };
+    if ( !lhs ) {
+        throw std::logic_error(lhs.error());
+        //maybe i needn't to use std::expected here ???
     }
 
-    Lexer::Token op {};
-    //here instead of using next() im using peek() cus Eof isnt an error and i64 is an error
-    //so i can switch on them
-    switch ( auto token = lexer.peek(); token.variant.index() ) {
-        case 0:
-            throw std::logic_error(" parseExpression: bad token! expected an operator got i64 ");
-        case 1:
-            op.variant = std::get<Lexer::Token::Operator>(token.variant);
-            break;
-        case 2:
-            return lhs_expr;
+    auto op { std::visit( Token::expectOperatorVisitor(), lexer.peek() ) };
+    if ( !op ) {
+        throw std::logic_error(op.error());
     }
-
-    lexer.next();
-
-
-    Expression rhs_expr {};
-    try {
-        lhs_expr.variant = std::get<i64>(lexer.next().variant);
-    }
-    catch (...) {
-        throw std::logic_error(" parseExpression: bad token! expected i64 ");
-    }
-
-    //this gets more and more terrible, i should really look into recursive std::variant
-    Expression operation {
-        {
-            std::get<Lexer::Token::Operator>(op.variant),
-            Vec<Expression>{ Expression(lhs_expr), Expression(rhs_expr) } }
-    };
-
-    return operation;
 }
