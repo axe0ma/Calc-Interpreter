@@ -3,6 +3,7 @@
 #include <variant>
 #include <print>
 #include <iostream>
+#include <expected>
 
 #include "typedefs.hpp"
 
@@ -33,11 +34,30 @@ struct Token {
     };
 
     struct getNumVisitor {
-        Num operator()( Num n ) {
-            return n;
+        auto operator()( Num n ) -> std::expected<Num, Str> {
+            return std::expected<Num, Str>(n);
         }
-        Num operator()( auto value) {
-            throw std::logic_error("invalid type");
+        auto operator()( auto unexpected ) -> std::expected<Num, Str> {
+            return std::unexpected("expected Num!");
+        }
+    };
+
+    struct getOperatorVisitor {
+        auto operator()( Operator op ) -> std::expected<Operator, Str> {
+            return std::expected<Operator, Str>(op);
+        }
+        auto operator()( auto unexpected ) -> std::expected<Operator, Str> {
+            return std::unexpected("expected Operator!");
+        }
+    };
+
+    //no need to get Eof, only to check for it
+    struct isEofVisitor {
+        auto operator()( Eof eof ) -> bool {
+            return true;
+        }
+        auto operator()( auto other ) -> bool {
+            return false;
         }
     };
 
