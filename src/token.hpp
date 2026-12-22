@@ -36,10 +36,10 @@ struct Token {
 
     struct printVisitor {
         void operator()( Eof eof ) {
-            std::cout << "Eof" << std::endl;
+            std::cout << "Eof";
         }
         void operator()( auto value ) {
-            std::cout << value << std::endl;
+            std::cout << value;
         }
     };
 
