@@ -21,8 +21,9 @@ auto Parser::getBindingPower(const Operator op ) -> BindingPower {
 
 //the exception must be handled in main loop cus we cant construct an ill formed tree
 auto Parser::parseExpression(Lexer& lexer, float prev_right_bp = 0.1 ) -> Expression {
-    
+
     Expression left_expr {};
+    
     switch( auto token {lexer.next()}; token.match()) {
         case Token::VARIANT::NUM :
             left_expr = Expression(std::get<Num>(token));
@@ -39,9 +40,9 @@ auto Parser::parseExpression(Lexer& lexer, float prev_right_bp = 0.1 ) -> Expres
             );
     }
 
-    //looping after recursive call returns
     while ( true ) {
         Operator op{};
+
         switch ( auto token { lexer.peek() }; token.match() ) {
             case Token::VARIANT::END_OF_FILE : //sequential parsing case
                 return left_expr;
@@ -53,19 +54,21 @@ auto Parser::parseExpression(Lexer& lexer, float prev_right_bp = 0.1 ) -> Expres
 
             case Token::VARIANT::OPERATOR :
                 op = std::get<Operator>(token);
-                lexer.next();
-
-                //binding powers according to current operator
-                auto [ left_bp, right_bp ] { getBindingPower(op) };
-
-                if (prev_right_bp > left_bp)  {
-                    return left_expr;
-                }
-                else {
-                    Expression right_expr { parseExpression(lexer, right_bp) };
-                    left_expr = {{ op, { left_expr, right_expr }}};
-                }
+                break;
         }
+
+        //binding powers according to current operator
+        auto [ left_bp, right_bp ] { getBindingPower(op) };
+
+        if (prev_right_bp > left_bp)  {
+            std::println("prev_right {} > left {}", prev_right_bp, left_bp);
+
+            return left_expr;
+        }
+
+        lexer.next(); //after operator there must be a num, so next() must be called only for recursive functions
+        //adding current Num to the tree
+        left_expr = {{ op, { left_expr, parseExpression(lexer, right_bp) }}};
     }
 }
 
@@ -77,11 +80,9 @@ Parser::Parser(Lexer &lexer) : expression(parseExpression(lexer)) {} //can throw
 
 
 /*
-even if both current and previous operators are same powers
-the recursion will continue till eof is reached
-cus left_bp < right_bp for the same operator
-and thus while there is an operator and no eof the root will move right
-and if the the previous operator bp > current bp the root moves left
+the recursion will continue till the power of the furthers operator is less
+and if its a sequence of the same operator it still will iterate
+cus for any operator its left_bp > right_bp 
 
 (1 - 2 + 3)
                +

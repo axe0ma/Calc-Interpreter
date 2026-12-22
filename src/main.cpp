@@ -28,7 +28,7 @@ int main() {
     Str str { "11+32*20-2" };
 
     Lexer l {str};
-    prnt(l);
+    // prnt(l);
 
     Parser p {l};
     Expression e { p.getExpression() };
