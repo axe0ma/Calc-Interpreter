@@ -34,52 +34,67 @@ auto Parser::getBindingPower(const Operator op ) -> BindingPower {
 }
 
 //the exception must be handled in main loop cus we cant construct an ill formed tree
-auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr = {0.0, 0.0} ) -> Expression {
+auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_op_pwr = {0.0, 0.0} ) -> Expression {
+    
     Num lhs{};
-
     switch( auto token = lexer.next(); token.match()) {
         case Token::VARIANT::NUM :
             lhs = std::get<Num>(token);
             break;
 
-        [[fallthrough]];
-        case Token::VARIANT::END_OF_FILE : //idt i should handle this
-
-        default:
+        case Token::VARIANT::END_OF_FILE:
             throw std::invalid_argument(
-                std::format("invalid token: expected Num got {}", std::get<Operator>(token))
+                std::format("invalid token: expected Num got Eof")
+            );
+
+        case Token::VARIANT::OPERATOR :
+            throw std::invalid_argument(
+                std::format("invalid token: expected Num got {} (operator)", std::get<Operator>(token))
             );
     }
 
     Operator op{};
-
-    switch( auto token = lexer.peek(); token.match() ) {
+    switch (auto token = lexer.next(); token.match()) {
         case Token::VARIANT::OPERATOR :
             op = std::get<Operator>(token);
             break;
 
-        case Token::VARIANT::END_OF_FILE :
-            return lhs;
+        case Token::VARIANT::NUM:
+            throw std::invalid_argument(
+                std::format("invalid token: expected Num got {} (Operator)", std::get<Operator>(token))
+            );
 
-        default:
-            throw std::invalid_argument("invalid token: expected Operator");
-    }
-    lexer.next(); 
+        case Token::VARIANT::END_OF_FILE:
+            throw std::invalid_argument(
+                std::format("invalid token: expected Operator got Eof")
+            );
+        }
 
     Num rhs{};
-
-    switch( auto token = lexer.next(); token.match()) {
-        case Token::VARIANT::NUM :
-            rhs = std::get<Num>(token);
-            break;
-
-        default:
+    switch ( auto token { lexer.peek() }; token.match() ) {
+        case Token::VARIANT::END_OF_FILE :
             throw std::invalid_argument(
-                std::format("invalid token: expected Num got {}", std::get<Operator>(token))
+                std::format("invalid token: expected Num got Eof")
             );
-    }
+            
+        
+        case Token::VARIANT::OPERATOR :
+            throw std::invalid_argument(
+                std::format("invalid token: expected Num got {} (Operator)", std::get<Operator>(token))
+            );
 
-    return {{op, { lhs, rhs }}};
+        case Token::VARIANT::NUM :
+            BindingPower rhs_op_pwr { getBindingPower(op) };
+          
+            parseExpression(lexer, rhs_op_pwr);
+            
+            
+        
+    }
+        
+    }
+    
+        
 }
 
 auto Parser::getExpression() const -> Expression {
