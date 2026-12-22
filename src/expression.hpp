@@ -40,12 +40,12 @@ struct Expression {
 
         void operator()(this printVisitor& self, Expression expr) noexcept {
             switch(expr.match()) {
-                case Expression::Type::Num :
+                case Expression::VARIANT::NUM :
 
                     std::cout << std::get<Num>(expr);
                     return;
 
-                case Expression::Type::Operation :
+                case Expression::VARIANT::OPERATION :
 
                     auto [op, vec] = std::get<Operation>(expr);
 
@@ -60,13 +60,13 @@ struct Expression {
     };
 
 
-    enum struct Type : std::size_t {
-        Num = 0,
-        Operation = 1,
+    enum struct VARIANT : std::size_t {
+        NUM = 0,
+        OPERATION = 1,
     };
 
-    auto match() const -> Type {
-        return Type{variant.index()};
+    auto match() const -> VARIANT {
+        return VARIANT{variant.index()};
     }
     
     template <class Visitor>

@@ -38,12 +38,12 @@ auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr = {0.0, 0.0} ) -
     Num lhs{};
 
     switch( auto token = lexer.next(); token.match()) {
-        case Token::Type::Num :
+        case Token::VARIANT::NUM :
             lhs = std::get<Num>(token);
             break;
 
         [[fallthrough]];
-        case Token::Type::EndOfFile : //idt i should handle this
+        case Token::VARIANT::END_OF_FILE : //idt i should handle this
 
         default:
             throw std::invalid_argument(
@@ -54,11 +54,11 @@ auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr = {0.0, 0.0} ) -
     Operator op{};
 
     switch( auto token = lexer.peek(); token.match() ) {
-        case Token::Type::Operator :
+        case Token::VARIANT::OPERATOR :
             op = std::get<Operator>(token);
             break;
 
-        case Token::Type::EndOfFile :
+        case Token::VARIANT::END_OF_FILE :
             return lhs;
 
         default:
@@ -69,7 +69,7 @@ auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr = {0.0, 0.0} ) -
     Num rhs{};
 
     switch( auto token = lexer.next(); token.match()) {
-        case Token::Type::Num :
+        case Token::VARIANT::NUM :
             lhs = std::get<Num>(token);
             break;
 

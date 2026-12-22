@@ -10,13 +10,13 @@
 void prnt(Lexer l) {
     std::println("printing...");
 
-    if (l.peek().match() == Token::Type::EndOfFile) {
+    if (l.peek().match() == Token::VARIANT::END_OF_FILE) {
         std::cout << "Lexer is empty!" << std::endl;
         return;
     }
 
     std::cout << "Lexer: ";
-    while ( l.peek().match() != Token::Type::EndOfFile ) {
+    while ( l.peek().match() != Token::VARIANT::END_OF_FILE ) {
         std::cout << "'";
         std::visit( Token::printVisitor(), l.next() );
         std::cout << "' ";
