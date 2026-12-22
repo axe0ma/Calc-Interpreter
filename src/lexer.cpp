@@ -27,18 +27,15 @@ Lexer::Lexer(StrView str) {
             //so it can easely get out of bounds since we're checking only for its !=
 
             tokens.push_back( num );
-            std::println("lexer: added {}", num);
 
             continue;
         }
         else {
             tokens.push_back({ *it });
-            std::println("lexer: added {}", *it);
         }
     }
 
     tokens.push_back( Eof() );
-    std::println("lexer: added eof");
 
     reverse();
 }
