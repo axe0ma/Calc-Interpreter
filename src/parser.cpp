@@ -22,8 +22,10 @@ auto Parser::getBindingPower(const Operator op ) -> BindingPower {
 //the exception must be handled in main loop cus we cant construct an ill formed tree
 auto Parser::parseExpression(Lexer& lexer, float prev_right_bp = 0.1 ) -> Expression {
 
+    //the whole idea came from the implementation video where rust's enums were used
+    //i dont know much about trees and recusrion rn so this was pretty hard for me
     Expression left_expr {};
-    
+
     switch( auto token {lexer.next()}; token.match()) {
         case Token::VARIANT::NUM :
             left_expr = Expression(std::get<Num>(token));
