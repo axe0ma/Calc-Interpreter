@@ -63,8 +63,6 @@ auto Parser::parseExpression(Lexer& lexer, float prev_right_bp = 0.1 ) -> Expres
         auto [ left_bp, right_bp ] { getBindingPower(op) };
 
         if (prev_right_bp > left_bp)  {
-            std::println("prev_right {} > left {}", prev_right_bp, left_bp);
-
             return left_expr;
         }
 
