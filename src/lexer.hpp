@@ -1,16 +1,10 @@
-#include "typedefs.hpp"
+#pragma once
 
-#include <variant>
+#include "typedefs.hpp"
+#include "token.hpp"
 
 class Lexer {
 public:
-    struct Token {
-        struct Eof {};
-        using Operator = char;
-
-        std::variant<i64, Operator, Eof> variant;
-    };
-
     Lexer() = delete;
     Lexer(StrView str);
 

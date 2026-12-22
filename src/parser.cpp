@@ -1,10 +1,13 @@
 #include "parser.hpp"
 #include "typedefs.hpp"
 
+#include "lexer.hpp"
+#include "token.hpp"
+#include "expression.hpp"
+
 #include <stdexcept>
 
-
-auto Parser::getBindingPower(const Lexer::Token::Operator op ) -> Parser::BindingPwr {
+auto Parser::getBindingPower(const Operator op ) -> BindingPower {
     switch ( op ) {
         case '+':
         return { 1.1, 1.0 };
@@ -26,51 +29,61 @@ auto Parser::getBindingPower(const Lexer::Token::Operator op ) -> Parser::Bindin
         // return { 0.1, 0.0 };
         
         default:
-        throw std::logic_error( "getBindingPower: invalid operator" );
+        throw std::invalid_argument( "getBindingPower: invalid operator" );
     }
 }
 
+//the exception must be handled in main loop cus we cant construct an ill formed tree
+auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr = {0.0, 0.0} ) -> Expression {
+    Num lhs{};
 
-auto Parser::parseExpression(Lexer& lexer, float min_binding_pwr ) -> Expression {
-    
-    Expression lhs_expr {};
-    try {
-        lhs_expr.variant = std::get<i64>(lexer.next().variant);
-    }
-    catch (...) {
-        throw std::logic_error(" parseExpression: bad token! expected i64 ");
-    }
-
-    Lexer::Token op {};
-    //here instead of using next() im using peek() cus Eof isnt an error and i64 is an error
-    //so i can switch on them
-    switch ( auto token = lexer.peek(); token.variant.index() ) {
-        case 0:
-            throw std::logic_error(" parseExpression: bad token! expected an operator got i64 ");
-        case 1:
-            op.variant = std::get<Lexer::Token::Operator>(token.variant);
+    switch( auto token = lexer.next(); token.match()) {
+        case Token::Type::Num :
+            lhs = std::get<Num>(token);
             break;
-        case 2:
-            return lhs_expr;
+
+        [[fallthrough]];
+        case Token::Type::EndOfFile : //idt i should handle this
+
+        default:
+            throw std::invalid_argument(
+                std::format("invalid token: expected Num got {}", std::get<Operator>(token))
+            );
     }
 
-    lexer.next();
+    Operator op{};
 
+    switch( auto token = lexer.peek(); token.match() ) {
+        case Token::Type::Operator :
+            op = std::get<Operator>(token);
+            break;
 
-    Expression rhs_expr {};
-    try {
-        lhs_expr.variant = std::get<i64>(lexer.next().variant);
+        case Token::Type::EndOfFile :
+            return lhs;
+
+        default:
+            throw std::invalid_argument("invalid token: expected Operator");
     }
-    catch (...) {
-        throw std::logic_error(" parseExpression: bad token! expected i64 ");
+    lexer.next(); 
+
+    Num rhs{};
+
+    switch( auto token = lexer.next(); token.match()) {
+        case Token::Type::Num :
+            lhs = std::get<Num>(token);
+            break;
+
+        default:
+            throw std::invalid_argument(
+                std::format("invalid token: expected Num got {}", std::get<Operator>(token))
+            );
     }
 
-    //this gets more and more terrible, i should really look into recursive std::variant
-    Expression operation {
-        {
-            std::get<Lexer::Token::Operator>(op.variant),
-            Vec<Expression>{ Expression(lhs_expr), Expression(rhs_expr) } }
-    };
-
-    return operation;
+    return {{op, { lhs, rhs }}};
 }
+
+auto Parser::getExpression() const -> Expression {
+    return expression;
+}
+
+Parser::Parser(Lexer& lexer) : expression(parseExpression(lexer)) {} //cat throw

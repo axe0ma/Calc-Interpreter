@@ -11,7 +11,6 @@ Lexer::Lexer(StrView str) {
         else if ( *it >= '0' && *it <= '9' ) {
             i64 num {0};
 
-            
             num += *it - '0';
             num *= 10;
             it++;
@@ -27,7 +26,8 @@ Lexer::Lexer(StrView str) {
             //upon hitting the continue the it++ will be executed twice
             //so it can easely get out of bounds since we're checking only for its !=
 
-            tokens.push_back({ num });
+            tokens.push_back( num );
+
             continue;
         }
         else {
@@ -35,12 +35,11 @@ Lexer::Lexer(StrView str) {
         }
     }
 
-    tokens.push_back( { Token::Eof() } );
+    tokens.push_back( Eof() );
 
     reverse();
 }
 
-[[nodiscard("token must be processed!")]]
 auto Lexer::next() -> Token {
     auto next_token { tokens.back() };
     tokens.pop_back();
