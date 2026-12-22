@@ -70,7 +70,7 @@ auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr = {0.0, 0.0} ) -
 
     switch( auto token = lexer.next(); token.match()) {
         case Token::VARIANT::NUM :
-            lhs = std::get<Num>(token);
+            rhs = std::get<Num>(token);
             break;
 
         default:
@@ -86,4 +86,4 @@ auto Parser::getExpression() const -> Expression {
     return expression;
 }
 
-Parser::Parser(Lexer& lexer) : expression(parseExpression(lexer)) {} //cat throw
+Parser::Parser(Lexer &lexer) : expression(parseExpression(lexer)) {} //can throw
