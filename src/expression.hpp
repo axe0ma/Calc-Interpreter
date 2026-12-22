@@ -55,6 +55,7 @@ struct Expression {
                     self(vec.at(1)); 
                     std::cout << ") ";
             }
+            std::cout << std::endl;
         }
     };
 
