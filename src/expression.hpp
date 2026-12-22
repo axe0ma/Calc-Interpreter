@@ -31,7 +31,7 @@ struct Expression {
     Expression(Expression&& other) noexcept = delete;
     Expression& operator=(Expression&& other) noexcept  = delete;
     //not sure whether i have to apply the rule of five :c
-    
+
     //try making std::format overload maybe?
     struct printVisitor {
         void operator()(Num n) {
@@ -76,7 +76,6 @@ struct Expression {
     
     private:
     const std::variant<Num, Operation> variant;
-    //removed const cus expression must be copy assignable on construction
 };
 
 namespace std {
