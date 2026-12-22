@@ -34,12 +34,12 @@ auto Parser::getBindingPower(const Operator op ) -> BindingPower {
 }
 
 //the exception must be handled in main loop cus we cant construct an ill formed tree
-auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_op_pwr = {0.0, 0.0} ) -> Expression {
+auto Parser::parseExpression(Lexer& lexer, float prev_right_bp = 0.1 ) -> Expression {
     
-    Num lhs{};
-    switch( auto token = lexer.next(); token.match()) {
+    Num left_expr{};
+    switch( auto token {lexer.next()}; token.match()) {
         case Token::VARIANT::NUM :
-            lhs = std::get<Num>(token);
+            left_expr = std::get<Num>(token);
             break;
 
         case Token::VARIANT::END_OF_FILE:
@@ -53,48 +53,36 @@ auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_op_pwr = {0.0, 0.0} 
             );
     }
 
+    //idt we actually need a loop here, its was there just for elegant solution in the video
     Operator op{};
-    switch (auto token = lexer.next(); token.match()) {
+    switch ( auto token { lexer.peek() }; token.match() ) {
+        case Token::VARIANT::END_OF_FILE : //sequential parsing case
+            return left_expr;
+        
+        case Token::VARIANT::NUM :
+            throw std::invalid_argument(
+            std::format("invalid token: expected Operator got {} (Num)", std::get<Num>(token))
+            );
+
         case Token::VARIANT::OPERATOR :
             op = std::get<Operator>(token);
-            break;
+            lexer.next();
 
-        case Token::VARIANT::NUM:
-            throw std::invalid_argument(
-                std::format("invalid token: expected Num got {} (Operator)", std::get<Operator>(token))
-            );
+            //binding powers according to current operator
+            auto [ left_bp, right_bp ] { getBindingPower(op) };
 
-        case Token::VARIANT::END_OF_FILE:
-            throw std::invalid_argument(
-                std::format("invalid token: expected Operator got Eof")
-            );
-        }
+            if (left_bp > prev_right_bp) {
+                return left_expr;
+            }
+            else {
+                Expression right_expr { parseExpression(lexer, right_bp) };
 
-    Num rhs{};
-    switch ( auto token { lexer.peek() }; token.match() ) {
-        case Token::VARIANT::END_OF_FILE :
-            throw std::invalid_argument(
-                std::format("invalid token: expected Num got Eof")
-            );
-            
-        
-        case Token::VARIANT::OPERATOR :
-            throw std::invalid_argument(
-                std::format("invalid token: expected Num got {} (Operator)", std::get<Operator>(token))
-            );
+                return {{ 
+                    op, { left_expr, right_expr }
+                }};
+            }
 
-        case Token::VARIANT::NUM :
-            BindingPower rhs_op_pwr { getBindingPower(op) };
-          
-            parseExpression(lexer, rhs_op_pwr);
-            
-            
-        
     }
-        
-    }
-    
-        
 }
 
 auto Parser::getExpression() const -> Expression {
@@ -102,3 +90,26 @@ auto Parser::getExpression() const -> Expression {
 }
 
 Parser::Parser(Lexer &lexer) : expression(parseExpression(lexer)) {} //can throw
+
+
+/*
+even if both current and previous operators are same powers
+the recursion will continue till eof is reached
+cus left_bp < right_bp for the same operator
+and thus while there is an operator and no eof the root will move right
+and if the the previous operator bp > current bp the root moves left
+
+(1 - 2 + 3)
+               +
+              / \
+             -   3
+            / \ 
+           1   2
+
+(1 - 2 * 3)
+             -
+            / \
+           1   *   
+              / \
+             2   3 
+*/

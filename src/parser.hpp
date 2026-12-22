@@ -21,6 +21,6 @@ private:
     Expression expression;
 
     //will be a recursive function
-    auto parseExpression(Lexer& lexer, BindingPower lhs_pwr ) -> Expression;
+    auto parseExpression(Lexer& lexer, float prev_rhs_bp ) -> Expression;
     auto getBindingPower(const char) -> BindingPower;
 };
