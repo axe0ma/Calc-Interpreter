@@ -71,7 +71,7 @@ auto Parser::parseExpression(Lexer& lexer, float prev_right_bp = 0.1 ) -> Expres
             //binding powers according to current operator
             auto [ left_bp, right_bp ] { getBindingPower(op) };
 
-            if (left_bp > prev_right_bp) {
+            if (left_bp < prev_right_bp) {
                 return left_expr;
             }
             else {
@@ -112,4 +112,6 @@ and if the the previous operator bp > current bp the root moves left
            1   *   
               / \
              2   3 
+
+(1 - 2 * 3 + 7)
 */
