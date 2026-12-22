@@ -28,7 +28,7 @@ struct Expression {
     Expression(const Expression& other) noexcept = default;
     Expression& operator=(const Expression& other) noexcept  = delete;
 
-    Expression(Expression&& other) noexcept = delete;
+    Expression(Expression&& other) noexcept = default;
     Expression& operator=(Expression&& other) noexcept  = delete;
     //not sure whether i have to apply the rule of five :c
 

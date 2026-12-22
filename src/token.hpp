@@ -31,7 +31,7 @@ struct Token {
     Token(const Token& other) noexcept = default;
     Token& operator=(const Token& other) noexcept  = delete;
 
-    Token(Token&& other) noexcept = delete;
+    Token(Token&& other) noexcept = default;
     Token& operator=(Token&& other) noexcept  = delete;
 
     struct printVisitor {
