@@ -1,3 +1,5 @@
+#pragma once
+
 #include "typedefs.hpp"
 #include "token.hpp"
 
