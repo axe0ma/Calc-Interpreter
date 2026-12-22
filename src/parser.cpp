@@ -42,8 +42,13 @@ auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr = {0.0, 0.0} ) -
             lhs = std::get<Num>(token);
             break;
 
+        [[fallthrough]];
+        case Token::Type::EndOfFile : //idt i should handle this
+
         default:
-            throw std::invalid_argument("invalid token: expected Num");
+            throw std::invalid_argument(
+                std::format("invalid token: expected Num got {}", std::get<Operator>(token))
+            );
     }
 
     Operator op{};
@@ -59,6 +64,7 @@ auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr = {0.0, 0.0} ) -
         default:
             throw std::invalid_argument("invalid token: expected Operator");
     }
+    lexer.next(); 
 
     Num rhs{};
 
@@ -68,7 +74,9 @@ auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr = {0.0, 0.0} ) -
             break;
 
         default:
-            throw std::invalid_argument("invalid token: expected Num");
+            throw std::invalid_argument(
+                std::format("invalid token: expected Num got {}", std::get<Operator>(token))
+            );
     }
 
     return {{op, { lhs, rhs }}};
