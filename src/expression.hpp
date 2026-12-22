@@ -48,12 +48,12 @@ struct Expression {
                 case Expression::VARIANT::OPERATION :
 
                     auto [op, vec] = std::get<Operation>(expr);
-
-                    std::cout << "("; 
+                    
+                    std::cout << "( " << op << ' ';
                     self(vec.at(0));
-                    std::cout << ' ' << op << ' '; 
+                    std::cout << ' ';
                     self(vec.at(1)); 
-                    std::cout << ") ";
+                    std::cout << " ) ";
             }
             std::cout << std::endl;
         }
