@@ -24,15 +24,15 @@ namespace std {
 using Operation = std::pair<Operator, Vec<Expression>>;
 
 struct Expression {
-    Expression() = delete;
+    Expression() noexcept = default;
     Expression(Num n) noexcept : variant(n) {}
     Expression(Operation pair) noexcept : variant(pair) {}
 
     Expression(const Expression& other) noexcept = default;
-    Expression& operator=(const Expression& other) noexcept  = delete;
+    Expression& operator=(const Expression& other) noexcept  = default;
 
     Expression(Expression&& other) noexcept = default;
-    Expression& operator=(Expression&& other) noexcept  = delete;
+    Expression& operator=(Expression&& other) noexcept  = default;
     //not sure whether i have to apply the rule of five :c
 
     //try making std::format overload maybe?
@@ -74,7 +74,7 @@ struct Expression {
 
     
     private:
-    const std::variant<Num, Operation> variant;
+    std::variant<Num, Operation> variant;
 };
 
 namespace std {
