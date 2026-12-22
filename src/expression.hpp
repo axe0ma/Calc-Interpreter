@@ -12,7 +12,10 @@ struct Expression;
 
 namespace std {
     template <class Visitor>
-    constexpr auto visit(Visitor&& v, Expression expr);    
+    constexpr auto visit(Visitor&& v, Expression expr);
+
+    template <class T>
+    auto get(Expression expr) -> T;
 }
 
 using Operation = std::pair<Operator, Vec<Expression>>;
@@ -23,53 +26,46 @@ struct Expression {
     Expression(Operation pair) noexcept : variant(pair) {}
     //not sure whether i have to apply the rule of five :c
     
-
+    //try making std::format overload maybe?
     struct printVisitor {
         void operator()(Num n) {
             std::cout << n << std::endl;
         }
 
-        void operator()(Expression expr) {
-            switch(expr.variant.index()) {
-                case 0:
-                    std::cout << std::get<Num>(expr.variant);
+        void operator()(Expression expr) noexcept {
+            switch(expr.match()) {
+                case Expression::Type::Num :
+
+                    std::cout << std::get<Num>(expr);
                     return;
-                case 1:
-                    auto [op, vec] = std::get<Operation>(expr.variant);
-                    std::cout << "(";
+
+                case Expression::Type::Operation :
+
+                    auto [op, vec] = std::get<Operation>(expr);
+
+                    std::cout << "("; 
                     (*this)(vec.at(0));
-                    std::cout << ' ' << op << ' ';
-                    (*this)(vec.at(1));
+                    std::cout << ' ' << op << ' '; 
+                    (*this)(vec.at(1)); 
                     std::cout << ") ";
             }
         }
     };
 
-    //cant template this, its a runtime check
-    //also using std::expected to exceptions cus they're more nice syntactically 
-    //im curious how to reason when to use which
 
-    //also not sure whether these handlers are even needed or ever used...
-    struct expectNumVisitor {
-        auto operator()( Num n ) -> std::expected<Num, Str> {
-            return std::expected<Num, Str>(n); //explicitly returning as std::expected to get RVO
-        }
-        auto operator()( auto unexpected ) -> std::expected<Num, Str> {
-            return std::unexpected("expcected Num!");
-        }
+    enum struct Type : std::size_t {
+        Num = 0,
+        Operation = 1,
     };
 
-    struct getOperatorVisitor {
-        auto operator()( Operator op ) -> std::expected<Num, Str> {
-            return std::expected<Operator, Str>(op);
-        }
-        auto operator()( auto unexpected ) -> std::expected<Num, Str> {
-            return std::unexpected("expcected Operator!");
-        }
-    };
-
+    auto match() const -> Type {
+        return Type{variant.index()};
+    }
+    
     template <class Visitor>
     friend constexpr auto std::visit(Visitor&& v, Expression expr);
+    template <class T>
+    friend auto std::get(Expression expr) -> T;
 
     private:
     const std::variant<Num, Operation> variant;
@@ -80,6 +76,11 @@ namespace std {
     template <class Visitor>
     constexpr auto visit(Visitor&& v, Expression expr) {
         return std::visit( v, expr.variant );
+    }
+
+    template <class T>
+    auto get(Expression expr) -> T {
+        return get<T>(expr.variant);
     }
 }
 

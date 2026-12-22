@@ -10,12 +10,17 @@
 struct Token;
 namespace std {
     template <class Visitor>
-    constexpr auto visit(Visitor&& v, Token token);    
+    constexpr auto visit(Visitor&& v, Token token);
+
+    template <class T>
+    auto get(Token token) -> T;
 }
 
 using Operator = char;
 using Num = i64;
 struct Eof {};
+
+
 
 //maybe should've provided an interface for Expression and Token at this point???
 struct Token {
@@ -34,36 +39,20 @@ struct Token {
         }
     };
 
-    struct expectNumVisitor {
-        auto operator()( Num n ) -> std::expected<Num, Str> {
-            return std::expected<Num, Str>(n);
-        }
-        auto operator()( auto unexpected ) -> std::expected<Num, Str> {
-            return std::unexpected("expected Num!");
-        }
+    enum struct Type : std::size_t {
+        Num = 0,
+        Operator = 1,
+        EndOfFile = 2
     };
 
-    struct expectOperatorVisitor {
-        auto operator()( Operator op ) -> std::expected<Operator, Str> {
-            return std::expected<Operator, Str>(op);
-        }
-        auto operator()( auto unexpected ) -> std::expected<Operator, Str> {
-            return std::unexpected("expected Operator!");
-        }
-    };
-
-    //no need to get Eof, only to check for it
-    struct isEofVisitor {
-        auto operator()( Eof eof ) -> bool {
-            return true;
-        }
-        auto operator()( auto other ) -> bool {
-            return false;
-        }
-    };
+    auto match() const -> Type {
+        return Type{variant.index()};
+    }
 
     template <class Visitor>
     friend constexpr auto std::visit(Visitor&& v, Token token);
+    template <class T>
+    friend auto std::get(Token token) -> T;
 
     private:
     const std::variant<Num, Operator, Eof> variant;
@@ -74,5 +63,10 @@ namespace std {
     template <class Visitor>
     constexpr auto visit(Visitor&& v, Token token) {
         return std::visit( v, token.variant );
+    }
+
+    template <class T>
+    auto get(Token token) -> T {
+        return get<T>(token.variant);
     }
 }
