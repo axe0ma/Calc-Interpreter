@@ -12,7 +12,10 @@ struct Expression;
 
 namespace std {
     template <class Visitor>
-    constexpr auto visit(Visitor&& v, Expression expr);
+    constexpr auto visit(Visitor&& v, Expression expr) -> void;
+
+    // template <class Visitor>
+    // constexpr auto visit(Visitor&& v, Expression expr) -> void;
 
     template <class T>
     auto get(Expression expr) -> T;
@@ -35,27 +38,20 @@ struct Expression {
     //try making std::format overload maybe?
     struct printVisitor {
         void operator()(Num n) {
-            std::cout << n << std::endl;
+            std::cout << n;
         }
 
-        void operator()(this printVisitor& self, Expression expr) noexcept {
-            switch(expr.match()) {
-                case Expression::VARIANT::NUM :
+        void operator()(Operation operation) noexcept {
+            auto [op, vec] { operation };
+            auto left_expr { vec.at(0) };
+            auto right_expr { vec.at(1) };
 
-                    std::cout << std::get<Num>(expr);
-                    return;
-
-                case Expression::VARIANT::OPERATION :
-
-                    auto [op, vec] = std::get<Operation>(expr);
-                    
-                    std::cout << "( " << op << ' ';
-                    self(vec.at(0));
-                    std::cout << ' ';
-                    self(vec.at(1)); 
-                    std::cout << " ) ";
-            }
-            std::cout << std::endl;
+            //holy shit the recursion here is possible just need to guide the deduction
+            std::cout << "( " << op << ' ';
+            std::visit(Expression::printVisitor(), left_expr);
+            std::cout << ' ';
+            std::visit(Expression::printVisitor(), right_expr);
+            std::cout << " )";
         }
     };
 
@@ -70,7 +66,9 @@ struct Expression {
     }
     
     template <class Visitor>
-    friend constexpr auto std::visit(Visitor&& v, Expression expr);
+    friend constexpr auto std::visit(Visitor&& v, Expression expr) -> void;
+    // template <class Visitor>
+    // friend constexpr auto visit(Visitor&& v, Expression expr) -> void;
     template <class T>
     friend auto std::get(Expression expr) -> T;
 
@@ -82,9 +80,14 @@ struct Expression {
 namespace std {
     //no trailing return type so both void and non-void can be automatically deduced
     template <class Visitor>
-    constexpr auto visit(Visitor&& v, Expression expr) {
+    constexpr auto visit(Visitor&& v, Expression expr) -> void {
         return std::visit( v, expr.variant );
     }
+
+    // template <class Visitor>
+    // constexpr auto visit(Visitor&& v, Expression expr) -> void {
+    //     return std::visit( v, expr.variant );
+    // }
 
     template <class T>
     auto get(Expression expr) -> T {

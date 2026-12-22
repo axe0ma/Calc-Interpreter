@@ -25,20 +25,13 @@ void prnt(Lexer l) {
 }
 
 int main() {
-    {
-        Expression e  {{'+', 
-                 {11, {{'-', 
-                     {15, 10 }} }} 
-        }};
-        std::visit(Expression::printVisitor(), e);
-    }
+    Str str { "11+32*20" };
 
-    Lexer l { "31 * 100" };
+    Lexer l {str};
     prnt(l);
 
     Parser p {l};
-    Expression e {p.getExpression()};
+    Expression e { p.getExpression() };
 
-    
-    std::visit(Expression::printVisitor(), e);
+    std::visit( Expression::printVisitor(), e);
 }
