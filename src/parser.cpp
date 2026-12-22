@@ -1,6 +1,7 @@
 #include "parser.hpp"
 #include "typedefs.hpp"
 
+#include "lexer.hpp"
 #include "token.hpp"
 #include "expression.hpp"
 
@@ -33,7 +34,7 @@ auto Parser::getBindingPower(const Operator op ) -> BindingPower {
 }
 
 //the exception must be handled in main loop cus we cant construct an ill formed tree
-auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr ) -> Expression {
+auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr = {0.0, 0.0} ) -> Expression {
     Num lhs{};
 
     switch( auto token = lexer.next(); token.match()) {
@@ -72,3 +73,9 @@ auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr ) -> Expression 
 
     return {{op, { lhs, rhs }}};
 }
+
+auto Parser::getExpression() const -> Expression {
+    return expression;
+}
+
+Parser::Parser(Lexer& lexer) : expression(parseExpression(lexer)) {} //cat throw
