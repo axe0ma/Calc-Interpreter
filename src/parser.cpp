@@ -6,7 +6,7 @@
 
 #include <stdexcept>
 
-auto Parser::getBindingPower(const Operator op ) -> BindingPwr {
+auto Parser::getBindingPower(const Operator op ) -> BindingPower {
     switch ( op ) {
         case '+':
         return { 1.1, 1.0 };
@@ -28,20 +28,47 @@ auto Parser::getBindingPower(const Operator op ) -> BindingPwr {
         // return { 0.1, 0.0 };
         
         default:
-        throw std::logic_error( "getBindingPower: invalid operator" );
+        throw std::invalid_argument( "getBindingPower: invalid operator" );
     }
 }
 
 //the exception must be handled in main loop cus we cant construct an ill formed tree
-auto Parser::parseExpression(Lexer& lexer, float min_binding_pwr ) -> Expression {
-    auto lhs { std::visit( Token::expectNumVisitor(), lexer.next() ) };
-    if ( !lhs ) {
-        throw std::logic_error(lhs.error());
-        //maybe i needn't to use std::expected here ???
+auto Parser::parseExpression(Lexer& lexer, BindingPower lhs_pwr ) -> Expression {
+    Num lhs{};
+
+    switch( auto token = lexer.next(); token.match()) {
+        case Token::Type::Num :
+            lhs = std::get<Num>(token);
+            break;
+
+        default:
+            throw std::invalid_argument("invalid token: expected Num");
     }
 
-    auto op { std::visit( Token::expectOperatorVisitor(), lexer.peek() ) };
-    if ( !op ) {
-        throw std::logic_error(op.error());
+    Operator op{};
+
+    switch( auto token = lexer.peek(); token.match() ) {
+        case Token::Type::Operator :
+            op = std::get<Operator>(token);
+            break;
+
+        case Token::Type::EndOfFile :
+            return lhs;
+
+        default:
+            throw std::invalid_argument("invalid token: expected Operator");
     }
+
+    Num rhs{};
+
+    switch( auto token = lexer.next(); token.match()) {
+        case Token::Type::Num :
+            lhs = std::get<Num>(token);
+            break;
+
+        default:
+            throw std::invalid_argument("invalid token: expected Num");
+    }
+
+    return {{op, { lhs, rhs }}};
 }

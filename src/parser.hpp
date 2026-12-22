@@ -5,7 +5,7 @@
 #include "lexer.hpp"
 #include "expression.hpp"
 
-struct BindingPwr {
+struct BindingPower {
     float left;
     float right;
 };
@@ -21,6 +21,6 @@ private:
     Expression expression;
 
     //will be a recursive function
-    auto parseExpression(Lexer& lexer, float min_binding_pwr ) -> Expression;
-    auto getBindingPower(const char) -> BindingPwr;
+    auto parseExpression(Lexer& lexer, BindingPower lhs_pwr ) -> Expression;
+    auto getBindingPower(const char) -> BindingPower;
 };
