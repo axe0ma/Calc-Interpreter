@@ -30,6 +30,12 @@ struct Token {
     Token( Operator op ) noexcept : variant(op) {}
     Token( Eof eof ) noexcept : variant(eof) {}
 
+    Token(const Token& other) noexcept = default;
+    Token& operator=(const Token& other) noexcept  = delete;
+
+    Token(Token&& other) noexcept = delete;
+    Token& operator=(Token&& other) noexcept  = delete;
+
     struct printVisitor {
         void operator()( Eof eof ) {
             std::cout << "Eof" << std::endl;

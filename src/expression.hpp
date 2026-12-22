@@ -24,6 +24,12 @@ struct Expression {
     Expression() = delete;
     Expression(Num n) noexcept : variant(n) {}
     Expression(Operation pair) noexcept : variant(pair) {}
+
+    Expression(const Expression& other) noexcept = default;
+    Expression& operator=(const Expression& other) noexcept  = delete;
+
+    Expression(Expression&& other) noexcept = delete;
+    Expression& operator=(Expression&& other) noexcept  = delete;
     //not sure whether i have to apply the rule of five :c
     
     //try making std::format overload maybe?
@@ -32,7 +38,7 @@ struct Expression {
             std::cout << n << std::endl;
         }
 
-        void operator()(Expression expr) noexcept {
+        void operator()(this printVisitor& self, Expression expr) noexcept {
             switch(expr.match()) {
                 case Expression::Type::Num :
 
@@ -44,9 +50,9 @@ struct Expression {
                     auto [op, vec] = std::get<Operation>(expr);
 
                     std::cout << "("; 
-                    (*this)(vec.at(0));
+                    self(vec.at(0));
                     std::cout << ' ' << op << ' '; 
-                    (*this)(vec.at(1)); 
+                    self(vec.at(1)); 
                     std::cout << ") ";
             }
         }
@@ -67,8 +73,10 @@ struct Expression {
     template <class T>
     friend auto std::get(Expression expr) -> T;
 
+    
     private:
     const std::variant<Num, Operation> variant;
+    //removed const cus expression must be copy assignable on construction
 };
 
 namespace std {
