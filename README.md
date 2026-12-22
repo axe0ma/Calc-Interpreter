@@ -1,4 +1,8 @@
-# Building with CMake and Make:
+# Calc-interpreter
+This is an interpreter that can evaluate given infinix math expressions and print them out.
+Inspired by CoreDumped's youtube video on Pratt Parsing.
+
+##Building with CMake and Make:
 
 
 `cd .\Calc-Interpreter\`
