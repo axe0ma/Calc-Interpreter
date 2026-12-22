@@ -11,10 +11,11 @@ void prnt(Lexer l) {
     std::println("printing...");
 
     if (l.peek().match() == Token::Type::EndOfFile) {
-        std::println("eof :3");
-        std::visit( Token::printVisitor(), l.next() );
+        std::cout << "Lexer is empty!" << std::endl;
+        return;
     }
 
+    std::cout << "Lexer: ";
     while ( l.peek().match() != Token::Type::EndOfFile ) {
         std::cout << "'";
         std::visit( Token::printVisitor(), l.next() );
@@ -33,9 +34,11 @@ int main() {
     }
 
     Lexer l { "31 * 100" };
+    prnt(l);
+
     Parser p {l};
     Expression e {p.getExpression()};
 
-    prnt(l);
+    
     std::visit(Expression::printVisitor(), e);
 }
