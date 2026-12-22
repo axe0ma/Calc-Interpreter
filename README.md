@@ -2,12 +2,12 @@
 This is an interpreter that can evaluate given infinix math expressions and print them out.
 Inspired by CoreDumped's youtube video on Pratt Parsing.
 
-# Building with CMake and Make:
+## Building
 
 
 `cd .\Calc-Interpreter\`
 
-`mkdir build `
+`mkdir build`
 
 `cmake -S . -B .\build\ -G "Unix Makefiles" `
 
