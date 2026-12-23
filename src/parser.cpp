@@ -9,10 +9,10 @@
 
 auto Parser::getBindingPower(const Operator op ) -> BindingPower {
     switch ( op ) {
-        case '+': return { 1.1, 1.0 };
-        case '-': return { 1.1, 1.0 };
-        case '*': return { 2.1, 2.0 };
-        case '/': return { 2.1, 2.0 };
+        case '+': return { 1.0, 1.1 };
+        case '-': return { 1.0, 1.1 };
+        case '*': return { 2.0, 2.1 };
+        case '/': return { 2.0, 2.1 };
         
         default:
         throw std::invalid_argument( "getBindingPower: invalid operator" );

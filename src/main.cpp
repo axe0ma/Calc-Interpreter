@@ -9,38 +9,32 @@
 #include <iostream>
 #include <print>
 
-void prnt(Lexer l) {
-    std::println("printing...");
-
-    if (l.peek().match() == Token::VARIANT::END_OF_FILE) {
-        std::cout << "Lexer is empty!" << std::endl;
-        return;
-    }
-
-    std::cout << "Lexer: ";
-    while ( l.peek().match() != Token::VARIANT::END_OF_FILE ) {
-        std::cout << "'";
-        std::visit( Token::printVisitor(), l.next() );
-        std::cout << "' ";
-    }
-    std::cout << std::endl;
-}
-
 int main() {
-    Str str { "100 - 14 * 10 * 11 - 2" };
-    std::println("{}", str);
+    std::string input {};
 
-    Lexer l {str};
-    // prnt(l);
+    bool is_running { true };
+    while ( is_running ) {
+        std::println("enter an expression here or type --exit to terminate:");
+        std::getline(std::cin, input); //maybe add some std::cin handling ???
 
-    Parser p {l};
-    Expression e { p.getExpression() };
+        if ( input == "--exit" ) {
+            std::println("exitig...");
+            return 0;
+        }
+        else {
+            try {
+                Lexer lexer(input);
+                Parser parser(lexer);
+                Interpreter interpreter(parser.getExpression());
 
-    std::visit( Expression::printVisitor(), e);
-    std::cout << std::endl;
-
-    Interpreter i {e};
-    std::println("{} = {}", str, i.getRes());
+                std::println(" = {}", interpreter.getRes());
+            }
+            catch( const std::invalid_argument& excpt ) {
+                std::println("invalid argument: {}", excpt.what() );
+                continue;
+            }
+        }
+    }
 }
 
 //TODO: add a main loop to communicate, fix parser, add parenthesis, add power and --help commands
