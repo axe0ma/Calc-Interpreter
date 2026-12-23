@@ -43,14 +43,14 @@ struct Token {
         }
     };
 
-    enum struct Type : std::size_t {
-        Num = 0,
-        Operator = 1,
-        EndOfFile = 2
+    enum struct VARIANT : std::size_t {
+        NUM = 0,
+        OPERATOR = 1,
+        END_OF_FILE = 2
     };
 
-    auto match() const -> Type {
-        return Type{variant.index()};
+    auto match() const -> VARIANT {
+        return VARIANT{ variant.index() };
     }
 
     template <class Visitor>

@@ -2,21 +2,23 @@
 #include "parser.hpp"
 #include "token.hpp"
 #include "expression.hpp"
+#include "interpreter.hpp"
 
 #include "typedefs.hpp"
 
 #include <iostream>
+#include <print>
 
 void prnt(Lexer l) {
     std::println("printing...");
 
-    if (l.peek().match() == Token::Type::EndOfFile) {
+    if (l.peek().match() == Token::VARIANT::END_OF_FILE) {
         std::cout << "Lexer is empty!" << std::endl;
         return;
     }
 
     std::cout << "Lexer: ";
-    while ( l.peek().match() != Token::Type::EndOfFile ) {
+    while ( l.peek().match() != Token::VARIANT::END_OF_FILE ) {
         std::cout << "'";
         std::visit( Token::printVisitor(), l.next() );
         std::cout << "' ";
@@ -25,20 +27,19 @@ void prnt(Lexer l) {
 }
 
 int main() {
-    {
-        Expression e  {{'+', 
-                 {11, {{'-', 
-                     {15, 10 }} }} 
-        }};
-        std::visit(Expression::printVisitor(), e);
-    }
+    Str str { "100 - 14 * 10 * 11 - 2" };
 
-    Lexer l { "31 * 100" };
-    prnt(l);
+    Lexer l {str};
+    // prnt(l);
 
     Parser p {l};
-    Expression e {p.getExpression()};
+    Expression e { p.getExpression() };
+
+    std::visit( Expression::printVisitor(), e);
+    std::cout << std::endl;
+
+    Interpreter i {e};
+    std::println("{} = {}", str, i.getRes());
 
     
-    std::visit(Expression::printVisitor(), e);
 }

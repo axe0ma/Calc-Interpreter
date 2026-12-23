@@ -12,7 +12,10 @@ struct Expression;
 
 namespace std {
     template <class Visitor>
-    constexpr auto visit(Visitor&& v, Expression expr);
+    constexpr auto visit(Visitor&& v, Expression expr) -> void;
+
+    // template <class Visitor>
+    // constexpr auto visit(Visitor&& v, Expression expr) -> void;
 
     template <class T>
     auto get(Expression expr) -> T;
@@ -21,70 +24,70 @@ namespace std {
 using Operation = std::pair<Operator, Vec<Expression>>;
 
 struct Expression {
-    Expression() = delete;
+    Expression() noexcept = default;
     Expression(Num n) noexcept : variant(n) {}
     Expression(Operation pair) noexcept : variant(pair) {}
 
     Expression(const Expression& other) noexcept = default;
-    Expression& operator=(const Expression& other) noexcept  = delete;
+    Expression& operator=(const Expression& other) noexcept  = default;
 
     Expression(Expression&& other) noexcept = default;
-    Expression& operator=(Expression&& other) noexcept  = delete;
+    Expression& operator=(Expression&& other) noexcept  = default;
     //not sure whether i have to apply the rule of five :c
 
     //try making std::format overload maybe?
     struct printVisitor {
         void operator()(Num n) {
-            std::cout << n << std::endl;
+            std::cout << n;
         }
 
-        void operator()(this printVisitor& self, Expression expr) noexcept {
-            switch(expr.match()) {
-                case Expression::Type::Num :
+        void operator()(Operation operation) noexcept {
+            auto [op, vec] { operation };
+            auto left_expr { vec.at(0) };
+            auto right_expr { vec.at(1) };
 
-                    std::cout << std::get<Num>(expr);
-                    return;
-
-                case Expression::Type::Operation :
-
-                    auto [op, vec] = std::get<Operation>(expr);
-
-                    std::cout << "("; 
-                    self(vec.at(0));
-                    std::cout << ' ' << op << ' '; 
-                    self(vec.at(1)); 
-                    std::cout << ") ";
-            }
-            std::cout << std::endl;
+            //holy shit the recursion here is possible just need to guide the deduction
+            std::cout << "( " << op << ' ';
+            std::visit(Expression::printVisitor(), left_expr);
+            std::cout << ' ';
+            std::visit(Expression::printVisitor(), right_expr);
+            std::cout << " )";
         }
     };
 
 
-    enum struct Type : std::size_t {
-        Num = 0,
-        Operation = 1,
+    enum struct VARIANT : std::size_t {
+        NUM = 0,
+        OPERATION = 1,
     };
 
-    auto match() const -> Type {
-        return Type{variant.index()};
+    auto match() const -> VARIANT {
+        return VARIANT{variant.index()};
     }
     
     template <class Visitor>
-    friend constexpr auto std::visit(Visitor&& v, Expression expr);
+    friend constexpr auto std::visit(Visitor&& v, Expression expr) -> void;
+    // template <class Visitor>
+    // friend constexpr auto visit(Visitor&& v, Expression expr) -> void;
     template <class T>
     friend auto std::get(Expression expr) -> T;
 
     
     private:
-    const std::variant<Num, Operation> variant;
+    std::variant<Num, Operation> variant;
 };
 
 namespace std {
     //no trailing return type so both void and non-void can be automatically deduced
     template <class Visitor>
-    constexpr auto visit(Visitor&& v, Expression expr) {
+    constexpr auto visit(Visitor&& v, Expression expr) -> void {
         return std::visit( v, expr.variant );
     }
+
+    // template <class Visitor>
+    // constexpr auto visit(Visitor&& v, Expression expr) -> void {
+    //     return std::visit( v, expr.variant );
+    // }
 
     template <class T>
     auto get(Expression expr) -> T {
