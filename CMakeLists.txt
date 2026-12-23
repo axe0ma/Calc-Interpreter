@@ -9,10 +9,9 @@ file( GLOB cppfiles CONFIGURE_DEPENDS
 add_executable( ${PROJECT_NAME} 
     src/main.cpp
 
-
-
     src/lexer.cpp
     src/parser.cpp
+    src/interpreter.cpp
 )
 
 
