@@ -10,20 +10,19 @@ auto Interpreter::Evaluate(Expression expr) -> double {
             return std::get<Num>(expr);
 
         case Expression::VARIANT::OPERATION :
+            auto [ op, vec ] { std::get<Operation>(expr) };
 
-        auto [ op, vec ] { std::get<Operation>(expr) };
+            double left { Evaluate(vec.at(0)) };
+            double right { Evaluate(vec.at(1)) };
 
-        double left { Evaluate(vec.at(0)) };
-        double right { Evaluate(vec.at(1)) };
-
-        switch (op) {
-            case '+': return left + right;
-            case '-': return left - right;
-            case '*': return left * right;
-            case '/': return left / right;
-            default:
-                throw std::invalid_argument("Interpreter::Evaluate(): unknown operator!");
-        }
+            switch (op) {
+                case '+': return left + right;
+                case '-': return left - right;
+                case '*': return left * right;
+                case '/': return left / right;
+                default:
+                    throw std::invalid_argument("Interpreter::Evaluate(): unknown operator!");
+            }
     }
 }
 
