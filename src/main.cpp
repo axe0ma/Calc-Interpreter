@@ -25,7 +25,7 @@ void prnt(Lexer l) {
 }
 
 int main() {
-    Str str { "11+32*20-2" };
+    Str str { "100 - 14 * 10 * 11 - 2/  5 / 10" };
 
     Lexer l {str};
     // prnt(l);
