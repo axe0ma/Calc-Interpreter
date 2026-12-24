@@ -9,10 +9,10 @@
 
 auto Parser::getBindingPower(const Operator op ) -> BindingPower {
     switch ( op ) {
-        case '+': return { 1.1, 1.0 };
-        case '-': return { 1.1, 1.0 };
-        case '*': return { 2.1, 2.0 };
-        case '/': return { 2.1, 2.0 };
+        case '+': return { 1.0, 1.1 };
+        case '-': return { 1.0, 1.1 };
+        case '*': return { 2.0, 2.1 };
+        case '/': return { 2.0, 2.1 };
         
         default:
         throw std::invalid_argument( "getBindingPower: invalid operator" );
@@ -66,9 +66,11 @@ auto Parser::parseExpression(Lexer& lexer, float prev_right_bp = 0.1 ) -> Expres
             return left_expr;
         }
 
-        lexer.next(); //after operator there must be a num, so next() must be called only for recursive functions
-        //adding current Num to the tree
-        left_expr = {{ op, { left_expr, parseExpression(lexer, right_bp) }}};
+        //after operator there must be a num, so next() must be called only for recursive functions
+        lexer.next();
+        
+        auto right_expr { parseExpression(lexer, right_bp) };
+        left_expr = {{ op, { left_expr, right_expr }}};
     }
 }
 

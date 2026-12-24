@@ -19,7 +19,14 @@ auto Interpreter::Evaluate(Expression expr) -> double {
                 case '+': return left + right;
                 case '-': return left - right;
                 case '*': return left * right;
-                case '/': return left / right;
+                case '/': 
+                    if ( right == 0 ) {
+                        throw std::invalid_argument("invalid token: division by zero");
+                    }
+                    else {
+                        return left / right;
+                    }
+                    
                 default:
                     throw std::invalid_argument("Interpreter::Evaluate(): unknown operator!");
             }
