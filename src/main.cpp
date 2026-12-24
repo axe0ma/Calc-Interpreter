@@ -29,8 +29,8 @@ int main() {
 
                 std::println(" = {}", interpreter.getRes());
             }
-            catch( const std::invalid_argument& excpt ) {
-                std::println("invalid argument: {}", excpt.what() );
+            catch( const std::invalid_argument& err ) {
+                std::println("invalid argument: {}", err.what() );
                 continue;
             }
         }
